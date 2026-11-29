@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ruby's Hilltown</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;500;700&family=Caveat:wght@500;700&display=swap">
+<style>
+/* Layout: a hand-painted seaside hill town at golden hour (night in dark mode),
+   framed by zellige star-tile borders; galleries sit in arched windows, contact is a postcard. */
+:root {
+  --paper: #FFF6E6;
+  --paper-2: #FBE9CC;
+  --ink: #2B2347;
+  --ink-soft: #5B5276;
+  --sky-top: #8CC3E6;
+  --sky-mid: #F7D9B0;
+  --sky-low: #F9B98A;
+  --sun: #FFE7A3;
+  --sea: #3D8CB3;
+  --sea-deep: #2C6E95;
+  --hill: #7FA86A;
+  --hill-2: #5E8E57;
+  --wall: #FBF0DC;
+  --wall-2: #F2DDBB;
+  --roof: #D7623A;
+  --dome: #2F8F8A;
+  --win: #4A5A86;
+  --win-lit: #FFC95C;
+  --gold: #E3A332;
+  --teal: #1F7C7A;
+  --plum: #8A3D6E;
+  --tag: #FFE08A;
+  --tag-ink: #5A3A00;
+  --star-op: 0;
+  --shadow: rgba(43, 35, 71, .16);
+
+  --f-display: "Caprasimo", "Cooper Black", Georgia, serif;
+  --f-body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-hand: "Caveat", "Comic Sans MS", cursive;
+
+  --gutter-l: max(16px, env(safe-area-inset-left, 0px));
+  --gutter-r: max(16px, env(safe-area-inset-right, 0px));
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #1B1834; --paper-2: #252046; --ink: #F6EBD7; --ink-soft: #C7BDD9;
+    --sky-top: #0F1433; --sky-mid: #2A2553; --sky-low: #4B3463; --sun: #F4EFD8;
+    --sea: #1E3A63; --sea-deep: #152B4C; --hill: #2C4A3F; --hill-2: #223B33;
+    --wall: #4A4268; --wall-2: #3A3357; --roof: #9C4630; --dome: #2A6E6E;
+    --win: #2A2448; --win-lit: #FFCF66; --gold: #F0C25A; --teal: #5BC0B5; --plum: #D387BC;
+    --tag: #4A3A10; --tag-ink: #FFE3A0; --star-op: 1; --shadow: rgba(0,0,0,.4);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #1B1834; --paper-2: #252046; --ink: #F6EBD7; --ink-soft: #C7BDD9;
+  --sky-top: #0F1433; --sky-mid: #2A2553; --sky-low: #4B3463; --sun: #F4EFD8;
+  --sea: #1E3A63; --sea-deep: #152B4C; --hill: #2C4A3F; --hill-2: #223B33;
+  --wall: #4A4268; --wall-2: #3A3357; --roof: #9C4630; --dome: #2A6E6E;
+  --win: #2A2448; --win-lit: #FFCF66; --gold: #F0C25A; --teal: #5BC0B5; --plum: #D387BC;
+  --tag: #4A3A10; --tag-ink: #FFE3A0; --star-op: 1; --shadow: rgba(0,0,0,.4);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+h1, h2, h3 { font-family: var(--f-display); font-weight: 400; line-height: 1.1; text-wrap: balance; margin: 0; }
+a { color: inherit; }
+:focus-visible { outline: 3px dashed var(--gold); outline-offset: 3px; border-radius: 6px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: var(--gutter-l); padding-right: var(--gutter-r); }
+
+/* ---------- placeholder tags ---------- */
+.ph { position: relative; }
+.ph-tag {
+  display: inline-block; font-family: var(--f-hand); font-size: 1rem; font-weight: 700; line-height: 1;
+  background: var(--tag); color: var(--tag-ink); padding: 3px 8px 4px; border-radius: 4px;
+  transform: rotate(-2deg); vertical-align: middle; margin-left: 6px; white-space: nowrap;
+}
+body.hide-ph .ph-tag { display: none; }
+body:not(.hide-ph) .ph-box { outline: 2px dashed var(--gold); outline-offset: 4px; }
+
+/* ---------- top bar ---------- */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 9; background: color-mix(in srgb, var(--paper) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); }
+.bar .wrap { display: flex; align-items: center; gap: 12px; padding-block: 10px; flex-wrap: wrap; }
+.brand { font-family: var(--f-display); font-size: 1.5rem; text-decoration: none; display: flex; align-items: center; gap: 8px; }
+.brand svg { width: 26px; height: 26px; transition: transform .6s ease; }
+.brand:hover svg { transform: rotate(45deg); }
+.nav { display: flex; gap: 4px; margin-left: auto; flex-wrap: wrap; }
+.nav a { text-decoration: none; font-weight: 500; padding: 6px 12px; border-radius: 999px; }
+.nav a:hover { background: var(--paper-2); }
+.ph-toggle { font: inherit; font-size: .85rem; border: 1.5px solid var(--gold); background: transparent; color: var(--ink); padding: 5px 12px; border-radius: 999px; cursor: pointer; }
+.ph-toggle:hover { background: var(--paper-2); }
+
+/* ---------- hero ---------- */
+.hero .wrap { padding-block: 48px 24px; display: grid; gap: 14px; }
+.hello { font-family: var(--f-hand); font-size: 1.7rem; color: var(--plum); margin: 0; }
+.hero h1 { font-size: clamp(2.6rem, 7vw, 5rem); }
+.hero h1 .name { color: var(--roof); display: inline-block; }
+.hero h1 .name span { display: inline-block; transition: transform .25s cubic-bezier(.3,1.6,.5,1); }
+.hero h1 .name span:hover { transform: translateY(-10px) rotate(-6deg); }
+.lede { max-width: 58ch; font-size: 1.15rem; color: var(--ink-soft); margin: 0; }
+
+.scene-frame { position: relative; margin-top: 8px; }
+.tile-band { display: block; width: 100%; height: 28px; }
+.scene { display: block; width: 100%; height: auto; max-width: 100%; }
+.scene .lit-able { cursor: pointer; transition: fill .4s; fill: var(--win); }
+.scene .lit-able.lit { fill: var(--win-lit); filter: drop-shadow(0 0 4px var(--win-lit)); }
+.scene .star { fill: var(--sun); opacity: var(--star-op); }
+.hint { font-family: var(--f-hand); font-size: 1.3rem; color: var(--ink-soft); text-align: center; margin: 6px 0 0; }
+
+.bird { animation: fly 22s linear infinite; }
+.bird .wing { animation: flap .5s ease-in-out infinite alternate; transform-origin: 0 0; transform-box: fill-box; }
+@keyframes fly { from { transform: translate(-120px, 120px); } 50% { transform: translate(600px, 60px); } to { transform: translate(1340px, 110px); } }
+@keyframes flap { from { transform: scaleY(1); } to { transform: scaleY(-.6); } }
+.wave { animation: drift 6s ease-in-out infinite alternate; }
+@keyframes drift { from { transform: translateX(-14px); } to { transform: translateX(14px); } }
+.bunting path.flag { transform-box: fill-box; transform-origin: top center; animation: sway 3s ease-in-out infinite alternate; }
+@keyframes sway { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+
+/* ---------- sections ---------- */
+section { scroll-margin-top: 70px; }
+.sec .wrap { padding-block: 64px; }
+.eyebrow { font-family: var(--f-hand); font-size: 1.5rem; color: var(--teal); margin: 0 0 4px; }
+.sec h2 { font-size: clamp(2rem, 4.5vw, 3rem); margin-bottom: 20px; }
+
+/* about */
+.about-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+.about-text p { max-width: 62ch; margin: 0 0 14px; }
+.portrait {
+  aspect-ratio: 4 / 5; max-width: 100%; border-radius: 999px 999px 18px 18px; position: relative; overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 38%, var(--wall) 0 17%, transparent 17.5%),
+    radial-gradient(ellipse at 50% 92%, var(--wall) 0 38%, transparent 38.5%),
+    linear-gradient(var(--sky-top), var(--sky-low));
+  border: 10px solid var(--paper-2); box-shadow: 0 14px 30px var(--shadow);
+  display: grid; place-items: end center; padding-bottom: 18px;
+}
+.portrait .ph-tag { margin: 0; }
+.loves { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 18px 0 0; }
+.loves li { padding: 6px 14px; border-radius: 999px; background: var(--paper-2); font-weight: 500; border: 1.5px solid color-mix(in srgb, var(--ink) 12%, transparent); }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 22px 0 0; }
+.facts dt { font-family: var(--f-hand); font-size: 1.25rem; color: var(--plum); }
+.facts dd { margin: 0; }
+
+/* galleries */
+.gal-band { background: var(--paper-2); }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+.filters button {
+  font: inherit; font-weight: 500; cursor: pointer; border-radius: 999px; padding: 7px 16px;
+  border: 1.5px solid var(--ink); background: transparent; color: var(--ink); transition: background .2s, color .2s;
+}
+.filters button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.arches { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 22px; }
+.arch { all: unset; cursor: pointer; display: grid; gap: 10px; transition: transform .3s cubic-bezier(.3,1.5,.5,1); }
+.arch:hover, .arch:focus-visible { transform: translateY(-6px) rotate(-1deg); }
+.arch:focus-visible .photo { outline: 3px dashed var(--gold); outline-offset: 4px; }
+.photo {
+  aspect-ratio: 3 / 4; max-width: 100%; border-radius: 999px 999px 10px 10px; position: relative; overflow: hidden;
+  border: 8px solid var(--paper); box-shadow: 0 10px 24px var(--shadow);
+}
+.photo::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--gold) 70%, transparent); }
+.arch .cap { font-family: var(--f-hand); font-size: 1.35rem; line-height: 1.1; text-align: center; }
+.arch .cat { display: block; font-family: var(--f-body); font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); margin-top: 4px; }
+.arch[hidden] { display: none !important; }
+
+/* lightbox */
+.lightbox { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 24px; background: color-mix(in srgb, var(--ink) 55%, transparent); }
+.lb-card { background: var(--paper); border-radius: 20px; padding: 18px; width: min(560px, 100%); box-shadow: 0 30px 60px var(--shadow); display: grid; gap: 12px; }
+.lb-card .photo { aspect-ratio: 4 / 3; border-radius: 160px 160px 12px 12px; }
+.lb-row { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.lb-row h3 { font-size: 1.5rem; }
+.lb-btns { display: flex; gap: 6px; }
+.lb-btns button { font: inherit; cursor: pointer; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); border-radius: 999px; padding: 4px 14px; }
+.lb-note { margin: 0; color: var(--ink-soft); font-size: .95rem; }
+
+/* contact */
+.postcard {
+  display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); background: var(--paper-2);
+  border-radius: 14px; box-shadow: 0 18px 40px var(--shadow); position: relative; overflow: hidden;
+  border: 12px solid transparent; border-image: none;
+}
+.postcard::before { content: ""; position: absolute; inset: 0; pointer-events: none; border: 10px solid transparent; border-image: repeating-linear-gradient(45deg, var(--roof) 0 14px, var(--paper) 14px 28px, var(--teal) 28px 42px, var(--paper) 42px 56px) 10; }
+.pc-left { padding: 34px 30px; border-right: 2px dashed color-mix(in srgb, var(--ink) 25%, transparent); min-width: 0; }
+.pc-left p { margin: 0 0 12px; max-width: 46ch; }
+.pc-left .sign { font-family: var(--f-hand); font-size: 1.8rem; color: var(--plum); margin-top: 18px; }
+.pc-right { padding: 34px 30px; display: grid; gap: 14px; align-content: start; min-width: 0; }
+.stamp { justify-self: end; width: 84px; height: 100px; background: var(--paper); padding: 6px; border: 2px dotted var(--ink-soft); transform: rotate(4deg); }
+.stamp svg { width: 100%; height: 100%; display: block; }
+.links { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.links li { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; border-bottom: 1.5px solid color-mix(in srgb, var(--ink) 18%, transparent); padding-bottom: 8px; }
+.links .lbl { font-family: var(--f-hand); font-size: 1.3rem; color: var(--teal); width: 92px; }
+.links a, .links code { font-weight: 700; text-decoration: none; overflow-wrap: anywhere; font-family: var(--f-body); }
+.links a:hover { text-decoration: underline wavy var(--gold); }
+.copy { font: inherit; font-size: .8rem; cursor: pointer; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); border-radius: 999px; padding: 2px 10px; margin-left: auto; }
+
+footer .wrap { padding-block: 28px 40px; text-align: center; color: var(--ink-soft); font-size: .95rem; }
+footer .hand { font-family: var(--f-hand); font-size: 1.4rem; color: var(--ink); }
+
+@media (max-width: 760px) {
+  .about-grid, .postcard { grid-template-columns: minmax(0, 1fr); }
+  .portrait { max-width: 300px; margin: 0 auto; width: 100%; }
+  .pc-left { border-right: 0; border-bottom: 2px dashed color-mix(in srgb, var(--ink) 25%, transparent); }
+  .nav { margin-left: 0; width: 100%; order: 3; }
+  .ph-toggle { margin-left: auto; }
+  .arches { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+
+<!-- shared tile pattern (eight-point star, khatam) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="zellige" width="40" height="28" patternUnits="userSpaceOnUse">
+      <rect width="40" height="28" style="fill:var(--teal)"/>
+      <g transform="translate(20 14) scale(.62)">
+        <rect x="-14" y="-14" width="28" height="28" style="fill:var(--gold)"/>
+        <rect x="-14" y="-14" width="28" height="28" transform="rotate(45)" style="fill:var(--gold)"/>
+        <circle r="7" style="fill:var(--roof)"/>
+      </g>
+      <path d="M0 0 L5 0 L0 5 Z M40 0 L35 0 L40 5 Z M0 28 L5 28 L0 23 Z M40 28 L35 28 L40 23 Z" style="fill:var(--paper)"/>
+    </pattern>
+  </defs>
+</svg>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="#home" aria-label="Ruby, home">
+      <svg viewBox="-16 -16 32 32" aria-hidden="true"><rect x="-10" y="-10" width="20" height="20" style="fill:var(--roof)"/><rect x="-10" y="-10" width="20" height="20" transform="rotate(45)" style="fill:var(--roof)"/><circle r="5" style="fill:var(--gold)"/></svg>
+      Ruby
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#about">About</a>
+      <a href="#galleries">Galleries</a>
+      <a href="#contact">Say hello</a>
+    </nav>
+    <button class="ph-toggle" id="phToggle" type="button" aria-pressed="false">Hide placeholder tags</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero" id="home">
+    <div class="wrap">
+      <p class="hello">marhaba, hello, and welcome up the hill</p>
+      <h1>Hi, I'm <span class="name" id="name">Ruby</span>.</h1>
+      <p class="lede ph">I take photos of small, warm moments: harbour light, market stalls, friends at long dinners. This is where I keep them.<span class="ph-tag">placeholder tagline</span></p>
+    </div>
+    <div class="scene-frame">
+      <svg class="tile-band" preserveAspectRatio="none" aria-hidden="true"><rect width="100%" height="100%" fill="url(#zellige)"/></svg>
+      <svg class="scene" id="scene" viewBox="0 0 1200 500" role="img" aria-label="Painted hill town above the sea. Click the windows to light them."></svg>
+      <svg class="tile-band" preserveAspectRatio="none" aria-hidden="true"><rect width="100%" height="100%" fill="url(#zellige)"/></svg>
+      <p class="hint">psst, tap the windows <span id="litCount"></span></p>
+    </div>
+  </section>
+
+  <section class="sec" id="about">
+    <div class="wrap">
+      <p class="eyebrow">a little about me</p>
+      <h2>Collector of golden hours</h2>
+      <div class="about-grid">
+        <div class="about-text">
+          <p class="ph ph-box">I'm Ruby. I grew up somewhere by the water and never quite got over the way light lands on old walls in the late afternoon. I carry a camera most days, and I'm happiest wandering a new town with no plan and a pastry in hand. <span class="ph-tag">placeholder bio</span></p>
+          <p class="ph ph-box">When I'm not taking pictures I'm probably making tea, sketching tile patterns, or getting lost on purpose. <span class="ph-tag">placeholder</span></p>
+          <ul class="loves ph-box" aria-label="Things I love">
+            <li>Film cameras</li><li>Mint tea</li><li>Harbour towns</li><li>Tile patterns</li><li>Long walks</li><li>Bakeries</li>
+          </ul>
+          <dl class="facts ph-box">
+            <dt>based in</dt><dd>Somewhere by the sea <span class="ph-tag">guess</span></dd>
+            <dt>shooting on</dt><dd>A camera you'll tell me about <span class="ph-tag">guess</span></dd>
+            <dt>currently</dt><dd>Building this website</dd>
+          </dl>
+        </div>
+        <div class="portrait" role="img" aria-label="Placeholder portrait, your photo goes here">
+          <span class="ph-tag">your portrait here</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec gal-band" id="galleries">
+    <div class="wrap">
+      <p class="eyebrow">through the windows</p>
+      <h2>Photo galleries <span class="ph-tag">sample photos</span></h2>
+      <div class="filters" role="group" aria-label="Filter galleries" id="filters"></div>
+      <div class="arches" id="arches"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="contact">
+    <div class="wrap">
+      <p class="eyebrow">send a postcard</p>
+      <h2>Say hello</h2>
+      <div class="postcard">
+        <div class="pc-left">
+          <p>Want to collaborate on a shoot, swap film tips, or just tell me about a town I should visit? I'd love to hear from you.</p>
+          <p>I usually reply within a few days, faster if you include a photo of your favourite window.</p>
+          <p class="sign">with warmth, Ruby</p>
+        </div>
+        <div class="pc-right">
+          <div class="stamp" aria-hidden="true">
+            <svg viewBox="0 0 80 100"><rect width="80" height="100" fill="url(#zellige)"/><circle cx="40" cy="50" r="20" style="fill:var(--paper)"/><path d="M28 56 Q40 30 52 56 Z" style="fill:var(--dome)"/><rect x="30" y="56" width="20" height="10" style="fill:var(--wall-2)"/></svg>
+          </div>
+          <ul class="links ph-box">
+            <li><span class="lbl">email</span><code id="email">hello@example.com</code><button class="copy" type="button" id="copyEmail">Copy</button></li>
+            <li><span class="lbl">instagram</span><a href="https://instagram.com/" target="_blank" rel="noopener">@your.handle</a></li>
+            <li><span class="lbl">elsewhere</span><a href="https://example.com/" target="_blank" rel="noopener">your other link</a></li>
+          </ul>
+          <span class="ph-tag" style="justify-self:start">placeholder links</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="hand">made with mint tea and sea breeze</p>
+    <p>© <span id="yr"></span> Ruby. All photos are mine unless noted.</p>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lb-card" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
+    <div class="photo" id="lbPhoto"></div>
+    <div class="lb-row">
+      <h3 id="lbTitle"></h3>
+      <div class="lb-btns">
+        <button type="button" id="lbPrev" aria-label="Previous photo">‹</button>
+        <button type="button" id="lbNext" aria-label="Next photo">›</button>
+        <button type="button" id="lbClose">Close</button>
+      </div>
+    </div>
+    <p class="lb-note" id="lbNote"></p>
+  </div>
+</div>
+
+<script>
+(function () {
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (tag, attrs, parent) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (parent) parent.appendChild(n); return n; };
+  const fill = (n, v) => { n.style.fill = v; return n; };
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+  /* ---------- the town ---------- */
+  const s = document.getElementById("scene");
+  const defs = el("defs", {}, s);
+  const g = el("linearGradient", { id: "sky", x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+  [["0", "--sky-top"], [".62", "--sky-mid"], ["1", "--sky-low"]].forEach(([o, v]) => el("stop", { offset: o, style: "stop-color:var(" + v + ")" }, g));
+  el("rect", { width: 1200, height: 500, fill: "url(#sky)" }, s);
+  for (let i = 0; i < 40; i++) fill(el("circle", { class: "star", cx: rnd() * 1200, cy: rnd() * 220, r: rnd() * 1.6 + .6 }, s), "");
+  fill(el("circle", { cx: 930, cy: 150, r: 46, opacity: .35 }, s), "var(--sun)");
+  fill(el("circle", { cx: 930, cy: 150, r: 34 }, s), "var(--sun)");
+  // sea
+  fill(el("rect", { x: 0, y: 270, width: 1200, height: 230 }, s), "var(--sea)");
+  for (let i = 0; i < 7; i++) {
+    const y = 290 + i * 22, w = el("path", { class: "wave", d: `M${60 + i * 90} ${y} q20 -6 40 0 t40 0 M${700 - i * 40} ${y + 8} q20 -6 40 0`, fill: "none", "stroke-width": 2, "stroke-linecap": "round", opacity: .55 }, s);
+    w.style.stroke = "var(--sun)"; w.style.animationDelay = (-i * .8) + "s";
+  }
+  // a little sailboat
+  const boat = el("g", { transform: "translate(180 300)" }, s);
+  fill(el("path", { d: "M-22 0 L22 0 L14 10 L-14 10 Z" }, boat), "var(--roof)");
+  fill(el("path", { d: "M0 -2 L0 -38 L20 -4 Z" }, boat), "var(--wall)");
+  // far hill
+  fill(el("path", { d: "M0 500 L0 380 Q300 300 620 360 T1200 330 L1200 500 Z" }, s), "var(--hill-2)");
+  // main hill: quadratic (0,440)-(600,250)-(1200,420), x = 1200t
+  const hillY = x => { const t = x / 1200; return (1 - t) ** 2 * 440 + 2 * t * (1 - t) * 250 + t * t * 420; };
+  const town = el("g", {}, s);
+  fill(el("path", { d: "M0 500 L0 440 Q600 250 1200 420 L1200 500 Z" }, s), "var(--hill)");
+
+  const windows = [];
+  function house(x, w, h, kind, row) {
+    const base = hillY(x + w / 2) + 18 - row * 26;
+    const top = base - h;
+    const grp = el("g", {}, town);
+    fill(el("rect", { x, y: top, width: w, height: h + 30 }, grp), row ? "var(--wall-2)" : "var(--wall)");
+    if (kind === "gable") fill(el("path", { d: `M${x - 6} ${top} L${x + w / 2} ${top - w * .45} L${x + w + 6} ${top} Z` }, grp), "var(--roof)");
+    else if (kind === "dome") {
+      fill(el("path", { d: `M${x + 4} ${top} A${w / 2 - 4} ${w / 2 - 4} 0 0 1 ${x + w - 4} ${top} Z` }, grp), "var(--dome)");
+      fill(el("circle", { cx: x + w / 2, cy: top - w / 2 + 2, r: 3 }, grp), "var(--gold)");
+    } else {
+      for (let cx = x; cx < x + w - 4; cx += 10) fill(el("rect", { x: cx, y: top - 6, width: 6, height: 6 }, grp), row ? "var(--wall-2)" : "var(--wall)");
+    }
+    const cols = Math.max(1, Math.floor((w - 10) / 22)), rows = Math.max(1, Math.floor((h - 16) / 30));
+    const gapX = (w - cols * 12) / (cols + 1);
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const wx = x + gapX + c * (12 + gapX), wy = top + 12 + r * 30;
+      const win = el("path", { class: "lit-able", d: `M${wx} ${wy + 18} L${wx} ${wy + 6} A6 6 0 0 1 ${wx + 12} ${wy + 6} L${wx + 12} ${wy + 18} Z` }, grp);
+      if (rnd() < .28) win.classList.add("lit");
+      windows.push(win);
+    }
+  }
+  const kinds = ["gable", "gable", "dome", "flat", "gable", "flat"];
+  for (let row = 1; row >= 0; row--) {
+    let x = 120 + row * 30;
+    while (x < 1100) {
+      const w = 46 + Math.floor(rnd() * 40), h = 50 + Math.floor(rnd() * (row ? 50 : 70));
+      house(x, w, h, kinds[Math.floor(rnd() * kinds.length)], row);
+      x += w + 6 + Math.floor(rnd() * 22);
+    }
+  }
+  // tower with a dome near the top of the hill
+  (function tower() {
+    const x = 575, w = 44, base = hillY(600) + 10, top = base - 190, grp = el("g", {}, town);
+    fill(el("rect", { x, y: top, width: w, height: 200 }, grp), "var(--wall)");
+    fill(el("rect", { x: x - 4, y: top + 40, width: w + 8, height: 8 }, grp), "var(--gold)");
+    fill(el("path", { d: `M${x} ${top} A22 22 0 0 1 ${x + w} ${top} Z` }, grp), "var(--dome)");
+    fill(el("rect", { x: x + w / 2 - 1.5, y: top - 36, width: 3, height: 16 }, grp), "var(--gold)");
+    fill(el("circle", { cx: x + w / 2, cy: top - 38, r: 4 }, grp), "var(--gold)");
+    const win = el("path", { class: "lit-able lit", d: `M${x + 14} ${top + 34} L${x + 14} ${top + 14} A8 8 0 0 1 ${x + 30} ${top + 14} L${x + 30} ${top + 34} Z` }, grp);
+    windows.push(win);
+  })();
+  // bunting strung over the lane
+  const bunt = el("g", { class: "bunting" }, s);
+  const line = el("path", { d: "M140 372 Q330 420 520 318", fill: "none", "stroke-width": 1.5 }, bunt); line.style.stroke = "var(--ink-soft)";
+  const flagCols = ["var(--roof)", "var(--gold)", "var(--teal)", "var(--plum)"];
+  for (let i = 1; i < 12; i++) {
+    const t = i / 12, px = (1 - t) ** 2 * 140 + 2 * t * (1 - t) * 330 + t * t * 520, py = (1 - t) ** 2 * 372 + 2 * t * (1 - t) * 420 + t * t * 318;
+    const f = fill(el("path", { class: "flag", d: `M${px - 7} ${py} L${px + 7} ${py} L${px} ${py + 14} Z` }, bunt), flagCols[i % 4]);
+    f.style.animationDelay = (-i * .3) + "s";
+  }
+  // a seagull carrying a letter
+  const bird = el("g", { class: "bird" }, s), inner = el("g", {}, bird);
+  const wl = el("path", { class: "wing", d: "M0 0 Q-10 -12 -22 -4", fill: "none", "stroke-width": 3, "stroke-linecap": "round" }, inner);
+  const wr = el("path", { class: "wing", d: "M0 0 Q10 -12 22 -4", fill: "none", "stroke-width": 3, "stroke-linecap": "round" }, inner);
+  wl.style.stroke = wr.style.stroke = "var(--ink)";
+  fill(el("rect", { x: -7, y: 6, width: 14, height: 10, rx: 1 }, inner), "var(--wall)");
+  const flapLine = el("path", { d: "M-7 6 L0 12 L7 6", fill: "none", "stroke-width": 1.2 }, inner); flapLine.style.stroke = "var(--roof)";
+  const string = el("path", { d: "M0 0 L0 6", "stroke-width": 1 }, inner); string.style.stroke = "var(--ink)";
+
+  const lc = document.getElementById("litCount");
+  const count = () => { const n = windows.filter(w => w.classList.contains("lit")).length; lc.textContent = "(" + n + " of " + windows.length + " lit)"; };
+  windows.forEach(w => w.addEventListener("click", () => { w.classList.toggle("lit"); count(); }));
+  count();
+
+  /* ---------- bouncy name ---------- */
+  const nm = document.getElementById("name");
+  nm.innerHTML = [...nm.textContent].map(c => "<span>" + c + "</span>").join("");
+
+  /* ---------- galleries (sample placeholders) ---------- */
+  const palettes = {
+    "Wanderings": ["--sky-top", "--sky-low", "--sea", "--sea-deep"],
+    "Little things": ["--sky-mid", "--wall-2", "--teal", "--hill-2"],
+    "Market days": ["--sky-low", "--gold", "--roof", "--plum"],
+    "Friends & faces": ["--sky-top", "--sky-mid", "--hill", "--hill-2"]
+  };
+  const photos = [
+    ["Harbour at six", "Wanderings"], ["Blue door, white wall", "Wanderings"],
+    ["Morning tea on the sill", "Little things"], ["Cat on the stairs", "Little things"],
+    ["Saffron & cumin", "Market days"], ["The fig seller", "Market days"],
+    ["Long table dinner", "Friends & faces"], ["Laughing at the ferry", "Friends & faces"]
+  ];
+  const paint = (cat, i) => {
+    const p = palettes[cat], v = n => "var(" + p[n] + ")";
+    const sx = 25 + (i * 37) % 55, h = 52 + (i * 13) % 16;
+    return `radial-gradient(circle at ${sx}% 28%, var(--sun) 0 9%, transparent 9.5%),` +
+      `radial-gradient(ellipse at ${100 - sx}% 100%, ${v(3)} 0 42%, transparent 42.5%),` +
+      `linear-gradient(to bottom, ${v(0)}, ${v(1)} ${h}%, ${v(2)} ${h}%, ${v(3)})`;
+  };
+  const cats = ["All", ...Object.keys(palettes)];
+  const fWrap = document.getElementById("filters"), aWrap = document.getElementById("arches");
+  cats.forEach((c, i) => {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = c; b.setAttribute("aria-pressed", i === 0 ? "true" : "false");
+    b.addEventListener("click", () => {
+      fWrap.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+      aWrap.querySelectorAll(".arch").forEach(a => { a.hidden = c !== "All" && a.dataset.cat !== c; });
+    });
+    fWrap.appendChild(b);
+  });
+  photos.forEach(([title, cat], i) => {
+    const b = document.createElement("button"); b.className = "arch"; b.type = "button"; b.dataset.cat = cat; b.dataset.i = i;
+    b.setAttribute("aria-label", title + ", " + cat + ", open photo");
+    b.innerHTML = `<div class="photo" style="background:${paint(cat, i)}"></div><div class="cap">${title}<span class="cat">${cat}</span></div>`;
+    b.addEventListener("click", () => openLb(i));
+    aWrap.appendChild(b);
+  });
+
+  const lb = document.getElementById("lightbox"), lbP = document.getElementById("lbPhoto"), lbT = document.getElementById("lbTitle"), lbN = document.getElementById("lbNote");
+  let cur = 0, lastFocus = null;
+  const visible = () => [...aWrap.querySelectorAll(".arch")].filter(a => !a.hidden).map(a => +a.dataset.i);
+  function openLb(i) {
+    cur = i; const [title, cat] = photos[i];
+    lbP.style.background = paint(cat, i); lbT.textContent = title;
+    lbN.textContent = cat + " · sample painting. Your real photo goes here.";
+    if (lb.hidden) { lastFocus = document.activeElement; lb.hidden = false; document.getElementById("lbClose").focus(); }
+  }
+  const step = d => { const v = visible(); const k = v.indexOf(cur); openLb(v[(k + d + v.length) % v.length]); };
+  const closeLb = () => { lb.hidden = true; if (lastFocus) lastFocus.focus(); };
+  document.getElementById("lbClose").addEventListener("click", closeLb);
+  document.getElementById("lbPrev").addEventListener("click", () => step(-1));
+  document.getElementById("lbNext").addEventListener("click", () => step(1));
+  lb.addEventListener("click", e => { if (e.target === lb) closeLb(); });
+  document.addEventListener("keydown", e => {
+    if (lb.hidden) return;
+    if (e.key === "Escape") closeLb(); else if (e.key === "ArrowRight") step(1); else if (e.key === "ArrowLeft") step(-1);
+  });
+
+  /* ---------- placeholder toggle ---------- */
+  const t = document.getElementById("phToggle");
+  t.addEventListener("click", () => {
+    const hide = document.body.classList.toggle("hide-ph");
+    t.setAttribute("aria-pressed", hide); t.textContent = hide ? "Show placeholder tags" : "Hide placeholder tags";
+  });
+
+  /* ---------- copy email ---------- */
+  const cb = document.getElementById("copyEmail");
+  cb.addEventListener("click", () => {
+    const txt = document.getElementById("email").textContent;
+    const done = () => { cb.textContent = "Copied"; setTimeout(() => cb.textContent = "Copy", 1600); };
+    const fallback = () => { const r = document.createRange(); r.selectNodeContents(document.getElementById("email")); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); cb.textContent = "Selected"; };
+    try { navigator.clipboard.writeText(txt).then(done, fallback); } catch (e) { fallback(); }
+  });
+
+  document.getElementById("yr").textContent = new Date().getFullYear();
+})();
+</script>
+</body>
+</html>
