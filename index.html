@@ -453,27 +453,40 @@ footer .hand { font-family: var(--f-hand); font-size: 1.4rem; color: var(--ink);
   const nm = document.getElementById("name");
   nm.innerHTML = [...nm.textContent].map(c => "<span>" + c + "</span>").join("");
 
-  /* ---------- galleries (sample placeholders) ---------- */
-  const palettes = {
-    "Wanderings": ["--sky-top", "--sky-low", "--sea", "--sea-deep"],
-    "Little things": ["--sky-mid", "--wall-2", "--teal", "--hill-2"],
-    "Market days": ["--sky-low", "--gold", "--roof", "--plum"],
-    "Friends & faces": ["--sky-top", "--sky-mid", "--hill", "--hill-2"]
-  };
+  /* ==========================================================
+     YOUR PHOTOS: edit this list to add, remove or change photos.
+     Each line is:  ["Title", "Group", "photos/file-name.jpg"],
+     - Put the photo file in the "photos" folder of the repository.
+     - The file name must match exactly, capital letters too.
+     - Leave out the file name to show a painted sample instead.
+     - A new group name makes a new filter button automatically.
+     ========================================================== */
   const photos = [
     ["Harbour at six", "Wanderings"], ["Blue door, white wall", "Wanderings"],
     ["Morning tea on the sill", "Little things"], ["Cat on the stairs", "Little things"],
     ["Saffron & cumin", "Market days"], ["The fig seller", "Market days"],
     ["Long table dinner", "Friends & faces"], ["Laughing at the ferry", "Friends & faces"]
   ];
+  /* ========================= end of your photos ========================= */
+
+  /* colours for the painted samples (you can ignore this part) */
+  const palettes = {
+    "Wanderings": ["--sky-top", "--sky-low", "--sea", "--sea-deep"],
+    "Little things": ["--sky-mid", "--wall-2", "--teal", "--hill-2"],
+    "Market days": ["--sky-low", "--gold", "--roof", "--plum"],
+    "Friends & faces": ["--sky-top", "--sky-mid", "--hill", "--hill-2"]
+  };
   const paint = (cat, i) => {
-    const p = palettes[cat], v = n => "var(" + p[n] + ")";
+    const keys = Object.keys(palettes), p = palettes[cat] || palettes[keys[i % keys.length]], v = n => "var(" + p[n] + ")";
     const sx = 25 + (i * 37) % 55, h = 52 + (i * 13) % 16;
     return `radial-gradient(circle at ${sx}% 28%, var(--sun) 0 9%, transparent 9.5%),` +
       `radial-gradient(ellipse at ${100 - sx}% 100%, ${v(3)} 0 42%, transparent 42.5%),` +
       `linear-gradient(to bottom, ${v(0)}, ${v(1)} ${h}%, ${v(2)} ${h}%, ${v(3)})`;
   };
-  const cats = ["All", ...Object.keys(palettes)];
+  const look = i => photos[i][2]
+    ? `center / cover no-repeat url("${encodeURI(photos[i][2])}"), var(--paper)`
+    : paint(photos[i][1], i);
+  const cats = ["All", ...new Set(photos.map(p => p[1]))];
   const fWrap = document.getElementById("filters"), aWrap = document.getElementById("arches");
   cats.forEach((c, i) => {
     const b = document.createElement("button"); b.type = "button"; b.textContent = c; b.setAttribute("aria-pressed", i === 0 ? "true" : "false");
@@ -486,7 +499,7 @@ footer .hand { font-family: var(--f-hand); font-size: 1.4rem; color: var(--ink);
   photos.forEach(([title, cat], i) => {
     const b = document.createElement("button"); b.className = "arch"; b.type = "button"; b.dataset.cat = cat; b.dataset.i = i;
     b.setAttribute("aria-label", title + ", " + cat + ", open photo");
-    b.innerHTML = `<div class="photo" style="background:${paint(cat, i)}"></div><div class="cap">${title}<span class="cat">${cat}</span></div>`;
+    b.innerHTML = `<div class="photo" style='background:${look(i)}'></div><div class="cap">${title}<span class="cat">${cat}</span></div>`;
     b.addEventListener("click", () => openLb(i));
     aWrap.appendChild(b);
   });
@@ -495,9 +508,9 @@ footer .hand { font-family: var(--f-hand); font-size: 1.4rem; color: var(--ink);
   let cur = 0, lastFocus = null;
   const visible = () => [...aWrap.querySelectorAll(".arch")].filter(a => !a.hidden).map(a => +a.dataset.i);
   function openLb(i) {
-    cur = i; const [title, cat] = photos[i];
-    lbP.style.background = paint(cat, i); lbT.textContent = title;
-    lbN.textContent = cat + " · sample painting. Your real photo goes here.";
+    cur = i; const [title, cat, file] = photos[i];
+    lbP.style.background = look(i); lbT.textContent = title;
+    lbN.textContent = file ? cat : cat + " · sample painting. Your real photo goes here.";
     if (lb.hidden) { lastFocus = document.activeElement; lb.hidden = false; document.getElementById("lbClose").focus(); }
   }
   const step = d => { const v = visible(); const k = v.indexOf(cur); openLb(v[(k + d + v.length) % v.length]); };
